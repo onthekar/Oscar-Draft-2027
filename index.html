@@ -3,9 +3,78 @@
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Oscar Draft 2027</title>
+<style>
+body{margin:0;background:#0a0a0a;color:#f5e6b3;font-family:Georgia,serif;padding:16px;max-width:520px;margin:auto}
+h1{color:#d4af37;text-align:center;letter-spacing:3px;font-size:26px;margin:8px 0}
+.sub{text-align:center;color:#a38a3a;margin-bottom:16px}
+input{width:100%;box-sizing:border-box;padding:12px;border-radius:8px;border:1px solid #d4af37;background:#161616;color:#f5e6b3;font-size:16px;margin-bottom:12px}
+.cat{border:1px solid #3a3320;border-radius:12px;padding:12px;margin-bottom:14px;background:#111}
+.cat h2{color:#d4af37;font-size:18px;margin:0 0 8px}
+.nom{display:block;width:100%;text-align:left;padding:10px;margin:6px 0;border-radius:8px;border:1px solid #3a3320;background:#1a1a1a;color:#f5e6b3;font-size:15px;font-family:inherit}
+.nom.picked{background:#d4af37;color:#000;font-weight:bold}
+.nom.win{border:2px solid #fff}
+.lock{font-size:12px;color:#a38a3a}
+button.gold{background:#d4af37;color:#000;border:0;padding:12px;border-radius:8px;font-size:16px;width:100%;margin:6px 0;font-family:inherit}
+.score{padding:6px 0;border-bottom:1px solid #2a2a2a}
+</style>
 </head>
-<body style="background:#000;color:#d4af37;text-align:center;font-family:Georgia,serif;padding-top:40vh">
-<h1>Oscar Draft 2027</h1>
-<p>Lights, camera, picks. Coming soon.</p>
+<body>
+<h1>OSCAR DRAFT 2027</h1>
+<div class="sub">Demo using last year's nominees</div>
+<input id="name" placeholder="Your name">
+<input id="search" placeholder="Search nominees or films...">
+<div id="cats"></div>
+<button class="gold" onclick="toggleAdmin()">Admin mode: pick winners (demo)</button>
+<button class="gold" onclick="resetAll()">Reset demo</button>
+<h2 style="color:#d4af37">Scoreboard</h2>
+<div id="board"></div>
+<script>
+var DATA={
+"Best Picture":["Bugonia","F1","Frankenstein","Hamnet","Marty Supreme","One Battle After Another","The Secret Agent","Sentimental Value","Sinners","Train Dreams"],
+"Best Director":["Paul Thomas Anderson, One Battle After Another","Ryan Coogler, Sinners","Chloe Zhao, Hamnet","Josh Safdie, Marty Supreme","Joachim Trier, Sentimental Value"],
+"Best Actor":["Timothee Chalamet, Marty Supreme","Leonardo DiCaprio, One Battle After Another","Ethan Hawke, Blue Moon","Michael B. Jordan, Sinners","Wagner Moura, The Secret Agent"],
+"Best Actress":["Jessie Buckley, Hamnet","Rose Byrne, If I Had Legs I'd Kick You","Kate Hudson, Song Sung Blue","Renate Reinsve, Sentimental Value","Emma Stone, Bugonia"],
+"Best Supporting Actor":["Benicio Del Toro, One Battle After Another","Jacob Elordi, Frankenstein","Delroy Lindo, Sinners","Sean Penn, One Battle After Another","Stellan Skarsgard, Sentimental Value"],
+"Best Supporting Actress":["Elle Fanning, Sentimental Value","Inga Ibsdotter Lilleaas, Sentimental Value","Amy Madigan, Weapons","Wunmi Mosaku, Sinners","Teyana Taylor, One Battle After Another"],
+"Animated Feature":["Arco","Elio","KPop Demon Hunters","Little Amelie or the Character of Rain","Zootopia 2"],
+"International Film":["The Secret Agent, Brazil","It Was Just an Accident, France","Sentimental Value, Norway","Sirat, Spain","The Voice of Hind Rajab, Tunisia"],
+"Original Score":["Bugonia","Frankenstein","Hamnet","One Battle After Another","Sinners"]
+};
+var S=JSON.parse(localStorage.getItem("oscarDemo")||'{"picks":{},"wins":{}}');
+var admin=false;
+function save(){localStorage.setItem("oscarDemo",JSON.stringify(S));}
+function me(){return document.getElementById("name").value.trim();}
+function tap(cat,nom){
+ if(admin){S.wins[cat]=nom;save();render();return;}
+ var n=me();
+ if(!n){alert("Type your name first!");return;}
+ S.picks[n]=S.picks[n]||{};
+ if(S.picks[n][cat]){alert("Locked in! No changes.");return;}
+ if(confirm("Lock in "+nom+" for "+cat+"? This is final.")){S.picks[n][cat]=nom;save();render();}
+}
+function toggleAdmin(){admin=!admin;alert(admin?"Admin on: tap a nominee to mark the winner":"Admin off");render();}
+function resetAll(){if(confirm("Wipe the demo?")){S={picks:{},wins:{}};save();render();}}
+function render(){
+ var q=document.getElementById("search").value.toLowerCase();
+ var n=me(),h="";
+ for(var cat in DATA){
+  var inner="",mine=(S.picks[n]||{})[cat];
+  DATA[cat].forEach(function(nom){
+   if(q&&nom.toLowerCase().indexOf(q)<0&&cat.toLowerCase().indexOf(q)<0)return;
+   var cls="nom"+(mine===nom?" picked":"")+(S.wins[cat]===nom?" win":"");
+   inner+='<button class="'+cls+'" onclick="tap(\''+cat.replace(/'/g,"\\'")+'\',\''+nom.replace(/'/g,"\\'")+'\')">'+nom+(S.wins[cat]===nom?" 🏆":"")+'</button>';
+  });
+  if(inner)h+='<div class="cat"><h2>'+cat+'</h2>'+(mine?'<div class="lock">🔒 Locked</div>':'')+inner+'</div>';
+ }
+ document.getElementById("cats").innerHTML=h;
+ var rows=[];
+ for(var p in S.picks){var pts=0;for(var c in S.wins){if(S.picks[p][c]===S.wins[c])pts++;}rows.push([p,pts]);}
+ rows.sort(function(a,b){return b[1]-a[1];});
+ document.getElementById("board").innerHTML=rows.map(function(r){return '<div class="score">'+r[0]+': '+r[1]+' pts</div>';}).join("")||"No players yet";
+}
+document.getElementById("name").oninput=render;
+document.getElementById("search").oninput=render;
+render();
+</script>
 </body>
 </html>
