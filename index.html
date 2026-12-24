@@ -4,76 +4,172 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Oscar Draft 2027</title>
 <style>
-body{margin:0;background:#0a0a0a;color:#f5e6b3;font-family:Georgia,serif;padding:16px;max-width:520px;margin:auto}
-h1{color:#d4af37;text-align:center;letter-spacing:3px;font-size:26px;margin:8px 0}
-.sub{text-align:center;color:#a38a3a;margin-bottom:16px}
-input{width:100%;box-sizing:border-box;padding:12px;border-radius:8px;border:1px solid #d4af37;background:#161616;color:#f5e6b3;font-size:16px;margin-bottom:12px}
-.cat{border:1px solid #3a3320;border-radius:12px;padding:12px;margin-bottom:14px;background:#111}
-.cat h2{color:#d4af37;font-size:18px;margin:0 0 8px}
-.nom{display:block;width:100%;text-align:left;padding:10px;margin:6px 0;border-radius:8px;border:1px solid #3a3320;background:#1a1a1a;color:#f5e6b3;font-size:15px;font-family:inherit}
-.nom.picked{background:#d4af37;color:#000;font-weight:bold}
-.nom.win{border:2px solid #fff}
-.lock{font-size:12px;color:#a38a3a}
-button.gold{background:#d4af37;color:#000;border:0;padding:12px;border-radius:8px;font-size:16px;width:100%;margin:6px 0;font-family:inherit}
-.score{padding:6px 0;border-bottom:1px solid #2a2a2a}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:#fbefc4;font-family:Georgia,serif;background:radial-gradient(ellipse at top,#4a0d1a 0%,#1a0509 55%,#000 100%);background-attachment:fixed;overflow-x:hidden}
+.beam{position:fixed;top:-10%;width:30vw;height:130vh;background:linear-gradient(to bottom,rgba(255,225,130,.28),transparent 70%);transform-origin:top center;filter:blur(8px);pointer-events:none;z-index:0}
+.b1{left:5%;animation:sweep1 7s ease-in-out infinite alternate}
+.b2{right:5%;animation:sweep2 9s ease-in-out infinite alternate}
+@keyframes sweep1{from{transform:rotate(-25deg)}to{transform:rotate(25deg)}}
+@keyframes sweep2{from{transform:rotate(25deg)}to{transform:rotate(-25deg)}}
+.spark{position:fixed;bottom:-20px;width:6px;height:6px;background:#ffd966;border-radius:50%;box-shadow:0 0 10px #ffd966;animation:rise linear infinite;z-index:0;opacity:.8}
+@keyframes rise{to{transform:translateY(-110vh) scale(.3);opacity:0}}
+#app{position:relative;z-index:1;max-width:520px;margin:auto;padding:14px 14px 90px}
+.hero{text-align:center;padding:8px 0}
+.statue{width:70px;height:110px;filter:drop-shadow(0 0 14px #ffd966);animation:float 3s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px)}}
+h1{margin:4px 0;font-size:30px;letter-spacing:5px;background:linear-gradient(90deg,#b8891f,#fff2a8,#d4af37,#fff2a8,#b8891f);background-size:200%;-webkit-background-clip:text;color:transparent;animation:shine 4s linear infinite}
+@keyframes shine{to{background-position:200%}}
+.tag{color:#d9b95a;font-style:italic;font-size:14px}
+input{width:100%;padding:13px;border-radius:30px;border:1px solid #d4af37;background:rgba(0,0,0,.5);color:#fbefc4;font-size:16px;margin:8px 0;font-family:inherit;text-align:center}
+.bar{height:10px;border-radius:10px;background:#2a1015;border:1px solid #6b5518;overflow:hidden;margin:10px 0 4px}
+.bar div{height:100%;background:linear-gradient(90deg,#b8891f,#ffe680);transition:width .5s}
+.prog{text-align:center;font-size:13px;color:#d9b95a}
+.chips{display:flex;overflow-x:auto;gap:8px;padding:10px 0;scrollbar-width:none}
+.chip{flex:0 0 auto;padding:8px 14px;border-radius:20px;border:1px solid #6b5518;background:rgba(0,0,0,.5);color:#fbefc4;font-size:13px;font-family:inherit}
+.chip.on{background:#d4af37;color:#000;font-weight:bold}
+.chip.done{border-color:#ffe680}
+.card{background:linear-gradient(160deg,rgba(80,20,30,.85),rgba(15,5,8,.92));border:1px solid #d4af37;border-radius:18px;padding:16px;box-shadow:0 0 25px rgba(212,175,55,.25)}
+.card h2{margin:0 0 4px;text-align:center;color:#ffe680;font-size:22px;letter-spacing:2px;text-transform:uppercase}
+.emoji{text-align:center;font-size:38px}
+.nom{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px;margin:9px 0;border-radius:14px;border:1px solid #6b5518;background:rgba(0,0,0,.45);color:#fbefc4;font-size:15px;font-family:inherit;transition:transform .15s}
+.nom:active{transform:scale(.97)}
+.num{flex:0 0 34px;height:34px;border-radius:50%;background:radial-gradient(#ffe680,#b8891f);color:#000;display:flex;align-items:center;justify-content:center;font-weight:bold}
+.nom small{display:block;color:#d9b95a;font-size:12px}
+.nom.mine{background:linear-gradient(90deg,#b8891f,#ffe680);color:#000;box-shadow:0 0 18px #ffd966}
+.nom.mine small{color:#4a3500}
+.nom.win{outline:3px solid #fff;animation:pulse 1s infinite alternate}
+@keyframes pulse{to{box-shadow:0 0 25px #fff}}
+.locked{text-align:center;color:#ffe680;font-size:13px;margin-bottom:4px}
+.nav{display:flex;gap:10px;margin-top:12px}
+.btn{flex:1;padding:13px;border-radius:30px;border:0;background:linear-gradient(90deg,#b8891f,#ffe680);color:#000;font-size:16px;font-family:inherit;font-weight:bold}
+.btn.dark{background:rgba(0,0,0,.5);color:#ffe680;border:1px solid #d4af37}
+.tabs{position:fixed;bottom:0;left:0;right:0;display:flex;background:#0b0305;border-top:1px solid #d4af37;z-index:5}
+.tabs button{flex:1;padding:16px 4px;background:none;border:0;color:#d9b95a;font-size:14px;font-family:inherit}
+.tabs button.on{color:#ffe680;font-weight:bold;background:rgba(212,175,55,.15)}
+.carpet{background:repeating-linear-gradient(90deg,#8b0f20,#8b0f20 10px,#a0142a 10px,#a0142a 20px);border:2px solid #d4af37;border-radius:14px;padding:6px;margin:8px 0}
+.row{display:flex;align-items:center;gap:10px;padding:12px;background:rgba(0,0,0,.65);border-radius:10px;margin:4px 0}
+.row b{flex:1}
+.pts{font-size:22px;color:#ffe680}
+.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#ffe680;color:#000;padding:12px 22px;border-radius:30px;font-weight:bold;z-index:20;display:none}
+.conf{position:fixed;top:-10px;width:10px;height:14px;z-index:15;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+.hide{display:none}
+.note{font-size:12px;color:#d9b95a;text-align:center;margin:8px 0}
 </style>
 </head>
 <body>
-<h1>OSCAR DRAFT 2027</h1>
-<div class="sub">Demo using last year's nominees</div>
-<input id="name" placeholder="Your name">
-<input id="search" placeholder="Search nominees or films...">
-<div id="cats"></div>
-<button class="gold" onclick="toggleAdmin()">Admin mode: pick winners (demo)</button>
-<button class="gold" onclick="resetAll()">Reset demo</button>
-<h2 style="color:#d4af37">Scoreboard</h2>
-<div id="board"></div>
+<div class="beam b1"></div><div class="beam b2"></div>
+<div id="sparks"></div>
+<div class="toast" id="toast"></div>
+<div id="app">
+ <div class="hero">
+  <svg class="statue" viewBox="0 0 60 110"><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#8a6212"/><stop offset=".5" stop-color="#fff2a8"/><stop offset="1" stop-color="#b8891f"/></linearGradient></defs>
+  <circle cx="30" cy="14" r="10" fill="url(#g)"/><path d="M20 26h20l4 30-6 10 4 20H18l4-20-6-10z" fill="url(#g)"/><rect x="10" y="88" width="40" height="8" rx="2" fill="url(#g)"/><rect x="6" y="96" width="48" height="12" rx="3" fill="url(#g)"/></svg>
+  <h1>OSCAR DRAFT</h1>
+  <div class="tag">2027 · lights, camera, lock it in</div>
+ </div>
+
+ <div id="ballot">
+  <input id="name" placeholder="Pick your stage name...">
+  <div class="bar"><div id="fill"></div></div>
+  <div class="prog" id="prog"></div>
+  <input id="search" placeholder="🔍 Search a film or a star..." style="margin-top:6px">
+  <div class="chips" id="chips"></div>
+  <div id="stage"></div>
+  <div class="nav"><button class="btn dark" onclick="go(-1)">← Back</button><button class="btn" onclick="go(1)">Next →</button></div>
+ </div>
+
+ <div id="board" class="hide">
+  <h2 style="text-align:center;color:#ffe680;letter-spacing:3px">THE RED CARPET</h2>
+  <div class="carpet" id="rows"></div>
+  <div class="note">Demo: your friends below are made up</div>
+  <button class="btn" onclick="toggleAdmin()" id="adminBtn">🎤 Oscar Night mode: OFF</button>
+  <div id="winlist"></div>
+  <button class="btn dark" style="width:100%;margin-top:10px" onclick="resetAll()">Reset demo</button>
+ </div>
+</div>
+<div class="tabs"><button id="t1" class="on" onclick="tab(1)">🎬 My Ballot</button><button id="t2" onclick="tab(2)">🏆 Scoreboard</button></div>
+
 <script>
-var DATA={
-"Best Picture":["Bugonia","F1","Frankenstein","Hamnet","Marty Supreme","One Battle After Another","The Secret Agent","Sentimental Value","Sinners","Train Dreams"],
-"Best Director":["Paul Thomas Anderson, One Battle After Another","Ryan Coogler, Sinners","Chloe Zhao, Hamnet","Josh Safdie, Marty Supreme","Joachim Trier, Sentimental Value"],
-"Best Actor":["Timothee Chalamet, Marty Supreme","Leonardo DiCaprio, One Battle After Another","Ethan Hawke, Blue Moon","Michael B. Jordan, Sinners","Wagner Moura, The Secret Agent"],
-"Best Actress":["Jessie Buckley, Hamnet","Rose Byrne, If I Had Legs I'd Kick You","Kate Hudson, Song Sung Blue","Renate Reinsve, Sentimental Value","Emma Stone, Bugonia"],
-"Best Supporting Actor":["Benicio Del Toro, One Battle After Another","Jacob Elordi, Frankenstein","Delroy Lindo, Sinners","Sean Penn, One Battle After Another","Stellan Skarsgard, Sentimental Value"],
-"Best Supporting Actress":["Elle Fanning, Sentimental Value","Inga Ibsdotter Lilleaas, Sentimental Value","Amy Madigan, Weapons","Wunmi Mosaku, Sinners","Teyana Taylor, One Battle After Another"],
-"Animated Feature":["Arco","Elio","KPop Demon Hunters","Little Amelie or the Character of Rain","Zootopia 2"],
-"International Film":["The Secret Agent, Brazil","It Was Just an Accident, France","Sentimental Value, Norway","Sirat, Spain","The Voice of Hind Rajab, Tunisia"],
-"Original Score":["Bugonia","Frankenstein","Hamnet","One Battle After Another","Sinners"]
-};
-var S=JSON.parse(localStorage.getItem("oscarDemo")||'{"picks":{},"wins":{}}');
-var admin=false;
-function save(){localStorage.setItem("oscarDemo",JSON.stringify(S));}
-function me(){return document.getElementById("name").value.trim();}
-function tap(cat,nom){
- if(admin){S.wins[cat]=nom;save();render();return;}
- var n=me();
- if(!n){alert("Type your name first!");return;}
- S.picks[n]=S.picks[n]||{};
- if(S.picks[n][cat]){alert("Locked in! No changes.");return;}
- if(confirm("Lock in "+nom+" for "+cat+"? This is final.")){S.picks[n][cat]=nom;save();render();}
+var D=[
+["Best Picture","🎞️",["Bugonia","F1","Frankenstein","Hamnet","Marty Supreme","One Battle After Another","The Secret Agent","Sentimental Value","Sinners","Train Dreams"]],
+["Best Director","🎬",["Paul Thomas Anderson|One Battle After Another","Ryan Coogler|Sinners","Chloe Zhao|Hamnet","Josh Safdie|Marty Supreme","Joachim Trier|Sentimental Value"]],
+["Best Actor","🎭",["Timothee Chalamet|Marty Supreme","Leonardo DiCaprio|One Battle After Another","Ethan Hawke|Blue Moon","Michael B. Jordan|Sinners","Wagner Moura|The Secret Agent"]],
+["Best Actress","🌟",["Jessie Buckley|Hamnet","Rose Byrne|If I Had Legs I'd Kick You","Kate Hudson|Song Sung Blue","Renate Reinsve|Sentimental Value","Emma Stone|Bugonia"]],
+["Supporting Actor","🎩",["Benicio Del Toro|One Battle After Another","Jacob Elordi|Frankenstein","Delroy Lindo|Sinners","Sean Penn|One Battle After Another","Stellan Skarsgard|Sentimental Value"]],
+["Supporting Actress","💃",["Elle Fanning|Sentimental Value","Inga Ibsdotter Lilleaas|Sentimental Value","Amy Madigan|Weapons","Wunmi Mosaku|Sinners","Teyana Taylor|One Battle After Another"]],
+["Original Screenplay","✍️",["Blue Moon","It Was Just an Accident","Marty Supreme","Sentimental Value","Sinners"]],
+["Adapted Screenplay","📖",["Bugonia","Frankenstein","Hamnet","One Battle After Another","Train Dreams"]],
+["Animated Feature","🧸",["Arco","Elio","KPop Demon Hunters","Little Amelie or the Character of Rain","Zootopia 2"]],
+["International Feature","🌍",["The Secret Agent|Brazil","It Was Just an Accident|France","Sentimental Value|Norway","Sirat|Spain","The Voice of Hind Rajab|Tunisia"]],
+["Documentary Feature","🎥",["The Alabama Solution","Come See Me in the Good Light","Cutting Through Rocks","Mr. Nobody Against Putin","The Perfect Neighbor"]],
+["Documentary Short","📹",["All the Empty Rooms","Armed Only With a Camera","Children No More","The Devil Is Busy","Perfectly a Strangeness"]],
+["Live Action Short","🎞️",["A Friend of Dorothy","Butcher's Stain","Jane Austen's Period Drama","The Singers","Two People Exchanging Saliva"]],
+["Animated Short","🎨",["Butterfly","Forevergreen","The Girl Who Cried Pearls","Retirement Plan","The Three Sisters"]],
+["Original Score","🎻",["Bugonia","Frankenstein","Hamnet","One Battle After Another","Sinners"]],
+["Original Song","🎤",["Golden|KPop Demon Hunters","Train Dreams|Train Dreams","Highest 2 Lowest|Highest 2 Lowest","I Lied to You|Sinners","Dear Me|Diane Warren: Relentless"]],
+["Film Editing","✂️",["F1","Marty Supreme","One Battle After Another","Sentimental Value","Sinners"]],
+["Cinematography","📸",["Frankenstein","Marty Supreme","One Battle After Another","Sinners","Train Dreams"]],
+["Production Design","🏛️",["Frankenstein","Hamnet","Marty Supreme","One Battle After Another","Sinners"]],
+["Costume Design","👗",["Avatar: Fire and Ash","Frankenstein","Hamnet","Marty Supreme","Sinners"]],
+["Makeup & Hairstyling","💄",["Frankenstein","Kokuho","The Smashing Machine","Sinners","The Ugly Stepsister"]],
+["Sound","🔊",["F1","Frankenstein","One Battle After Another","Sinners","Sirat"]],
+["Visual Effects","✨",["Avatar: Fire and Ash","F1","Jurassic World Rebirth","The Lost Bus","Sinners"]],
+["Casting","📋",["Hamnet","Marty Supreme","One Battle After Another","The Secret Agent","Sinners"]]
+];
+var FR=["Maya","Dev","Jess"];
+var S=JSON.parse(localStorage.getItem("od2")||"null");
+if(!S){S={name:"",picks:{},wins:{},fake:{}};
+ FR.forEach(function(f){S.fake[f]={};D.forEach(function(d){S.fake[f][d[0]]=d[2][Math.floor(Math.random()*d[2].length)];});});}
+var cur=0,admin=false;
+function save(){localStorage.setItem("od2",JSON.stringify(S));}
+function T(s){return s.split("|");}
+function toast(m){var t=document.getElementById("toast");t.textContent=m;t.style.display="block";setTimeout(function(){t.style.display="none"},1600);}
+function confetti(){var c=["#ffe680","#d4af37","#fff","#c0152e"];for(var i=0;i<40;i++){var e=document.createElement("div");e.className="conf";e.style.left=Math.random()*100+"vw";e.style.background=c[i%4];e.style.animationDelay=Math.random()*.4+"s";document.body.appendChild(e);setTimeout(function(x){x.remove()},2200,e);}}
+function tab(n){document.getElementById("ballot").className=n==1?"":"hide";document.getElementById("board").className=n==2?"":"hide";document.getElementById("t1").className=n==1?"on":"";document.getElementById("t2").className=n==2?"on":"";render();window.scrollTo(0,0);}
+function go(d){cur=(cur+d+D.length)%D.length;render();}
+function pick(ci,ni){
+ var cat=D[ci][0],nom=D[ci][2][ni];
+ if(admin){S.wins[cat]=nom;save();confetti();render();return;}
+ var n=document.getElementById("name").value.trim();
+ if(!n){toast("Type your stage name first!");return;}
+ S.name=n;
+ if(S.picks[cat]){toast("🔒 Locked. No take-backs!");return;}
+ if(confirm("Lock in "+T(nom)[0]+" for "+cat+"? This is final!")){S.picks[cat]=nom;save();confetti();toast("🔒 Locked in!");render();}
 }
-function toggleAdmin(){admin=!admin;alert(admin?"Admin on: tap a nominee to mark the winner":"Admin off");render();}
-function resetAll(){if(confirm("Wipe the demo?")){S={picks:{},wins:{}};save();render();}}
+function toggleAdmin(){admin=!admin;render();toast(admin?"Tap the winners in the Ballot tab":"Admin off");}
+function resetAll(){if(confirm("Wipe the demo?")){localStorage.removeItem("od2");location.reload();}}
+function score(p){var s=0;for(var c in S.wins)if(p[c]===S.wins[c])s++;return s;}
 function render(){
  var q=document.getElementById("search").value.toLowerCase();
- var n=me(),h="";
- for(var cat in DATA){
-  var inner="",mine=(S.picks[n]||{})[cat];
-  DATA[cat].forEach(function(nom){
-   if(q&&nom.toLowerCase().indexOf(q)<0&&cat.toLowerCase().indexOf(q)<0)return;
-   var cls="nom"+(mine===nom?" picked":"")+(S.wins[cat]===nom?" win":"");
-   inner+='<button class="'+cls+'" onclick="tap(\''+cat.replace(/'/g,"\\'")+'\',\''+nom.replace(/'/g,"\\'")+'\')">'+nom+(S.wins[cat]===nom?" 🏆":"")+'</button>';
+ var done=Object.keys(S.picks).length;
+ document.getElementById("fill").style.width=(done/D.length*100)+"%";
+ document.getElementById("prog").textContent=done+" of "+D.length+" locked in"+(admin?"  ·  ADMIN MODE: tap winners":"");
+ var ch="";D.forEach(function(d,i){ch+='<button class="chip'+(i==cur?" on":"")+(S.picks[d[0]]?" done":"")+'" onclick="cur='+i+';render()">'+(S.picks[d[0]]?"✓ ":"")+d[0]+'</button>';});
+ document.getElementById("chips").innerHTML=ch;
+ var h="";
+ D.forEach(function(d,ci){
+  if(q){var hit=d[0].toLowerCase().indexOf(q)>=0||d[2].join(" ").toLowerCase().indexOf(q)>=0;if(!hit)return;}else if(ci!=cur)return;
+  var cat=d[0];
+  h+='<div class="card" style="margin-bottom:14px"><div class="emoji">'+d[1]+'</div><h2>'+cat+'</h2>'+(S.picks[cat]?'<div class="locked">🔒 Your pick is locked</div>':'<div class="locked">Choose wisely...</div>');
+  d[2].forEach(function(nm,ni){
+   var p=T(nm),cls="nom"+(S.picks[cat]===nm?" mine":"")+(S.wins[cat]===nm?" win":"");
+   h+='<button class="'+cls+'" onclick="pick('+ci+','+ni+')"><span class="num">'+(ni+1)+'</span><span>'+p[0]+(p[1]?'<small>'+p[1]+'</small>':'')+(S.wins[cat]===nm?" 🏆":"")+'</span></button>';
   });
-  if(inner)h+='<div class="cat"><h2>'+cat+'</h2>'+(mine?'<div class="lock">🔒 Locked</div>':'')+inner+'</div>';
- }
- document.getElementById("cats").innerHTML=h;
- var rows=[];
- for(var p in S.picks){var pts=0;for(var c in S.wins){if(S.picks[p][c]===S.wins[c])pts++;}rows.push([p,pts]);}
- rows.sort(function(a,b){return b[1]-a[1];});
- document.getElementById("board").innerHTML=rows.map(function(r){return '<div class="score">'+r[0]+': '+r[1]+' pts</div>';}).join("")||"No players yet";
+  h+='</div>';
+ });
+ document.getElementById("stage").innerHTML=h||'<div class="note">No matches. Try another name!</div>';
+ var rows=[{n:S.name||"You",p:S.picks}];FR.forEach(function(f){rows.push({n:f,p:S.fake[f]});});
+ rows.forEach(function(r){r.s=score(r.p);});rows.sort(function(a,b){return b.s-a.s;});
+ var medals=["🥇","🥈","🥉","🎟️"];
+ document.getElementById("rows").innerHTML=rows.map(function(r,i){return '<div class="row"><span style="font-size:24px">'+medals[i]+'</span><b>'+r.n+'</b><span class="pts">'+r.s+'</span></div>';}).join("");
+ document.getElementById("adminBtn").textContent="🎤 Oscar Night mode: "+(admin?"ON":"OFF");
+ document.getElementById("winlist").innerHTML=Object.keys(S.wins).map(function(c){return '<div class="note">🏆 '+c+': '+T(S.wins[c])[0]+'</div>';}).join("");
 }
-document.getElementById("name").oninput=render;
 document.getElementById("search").oninput=render;
+document.getElementById("name").value=S.name||"";
+var sp=document.getElementById("sparks");
+for(var i=0;i<22;i++){var e=document.createElement("div");e.className="spark";e.style.left=Math.random()*100+"vw";e.style.animationDuration=(6+Math.random()*8)+"s";e.style.animationDelay=(Math.random()*8)+"s";sp.appendChild(e);}
 render();
 </script>
 </body>
