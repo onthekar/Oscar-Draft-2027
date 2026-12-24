@@ -41,15 +41,21 @@ input{width:100%;padding:13px;border-radius:30px;border:1px solid #d4af37;backgr
 @keyframes pulse{to{box-shadow:0 0 25px #fff}}
 .locked{text-align:center;color:#ffe680;font-size:13px;margin-bottom:4px}
 .nav{display:flex;gap:10px;margin-top:12px}
-.btn{flex:1;padding:13px;border-radius:30px;border:0;background:linear-gradient(90deg,#b8891f,#ffe680);color:#000;font-size:16px;font-family:inherit;font-weight:bold}
+.btn{flex:1;padding:13px;border-radius:30px;border:0;background:linear-gradient(90deg,#b8891f,#ffe680);color:#000;font-size:16px;font-family:inherit;font-weight:bold;width:100%}
 .btn.dark{background:rgba(0,0,0,.5);color:#ffe680;border:1px solid #d4af37}
+.btn:disabled{opacity:.4}
 .tabs{position:fixed;bottom:0;left:0;right:0;display:flex;background:#0b0305;border-top:1px solid #d4af37;z-index:5}
-.tabs button{flex:1;padding:16px 4px;background:none;border:0;color:#d9b95a;font-size:14px;font-family:inherit}
+.tabs button{flex:1;padding:16px 4px;background:none;border:0;color:#d9b95a;font-size:13px;font-family:inherit}
 .tabs button.on{color:#ffe680;font-weight:bold;background:rgba(212,175,55,.15)}
 .carpet{background:repeating-linear-gradient(90deg,#8b0f20,#8b0f20 10px,#a0142a 10px,#a0142a 20px);border:2px solid #d4af37;border-radius:14px;padding:6px;margin:8px 0}
 .row{display:flex;align-items:center;gap:10px;padding:12px;background:rgba(0,0,0,.65);border-radius:10px;margin:4px 0}
 .row b{flex:1}
 .pts{font-size:22px;color:#ffe680}
+.rv{display:flex;justify-content:space-between;gap:10px;padding:11px;margin:6px 0;border-radius:12px;background:rgba(0,0,0,.5);border:1px solid #6b5518;font-size:14px;width:100%;color:#fbefc4;font-family:inherit;text-align:left}
+.rv span:first-child{color:#d9b95a}
+.rv.miss{border-color:#c0152e}
+.rv.miss span:last-child{color:#ff8a9a}
+.seal{text-align:center;font-size:56px}
 .toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#ffe680;color:#000;padding:12px 22px;border-radius:30px;font-weight:bold;z-index:20;display:none}
 .conf{position:fixed;top:-10px;width:10px;height:14px;z-index:15;animation:fall 1.6s ease-in forwards}
 @keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
@@ -79,16 +85,22 @@ input{width:100%;padding:13px;border-radius:30px;border:1px solid #d4af37;backgr
   <div class="nav"><button class="btn dark" onclick="go(-1)">← Back</button><button class="btn" onclick="go(1)">Next →</button></div>
  </div>
 
+ <div id="review" class="hide">
+  <div id="revtop"></div>
+  <div id="revlist"></div>
+  <button class="btn" id="submitBtn" onclick="submitAll()">🔒 Submit my final picks</button>
+ </div>
+
  <div id="board" class="hide">
   <h2 style="text-align:center;color:#ffe680;letter-spacing:3px">THE RED CARPET</h2>
   <div class="carpet" id="rows"></div>
   <div class="note">Demo: your friends below are made up</div>
   <button class="btn" onclick="toggleAdmin()" id="adminBtn">🎤 Oscar Night mode: OFF</button>
   <div id="winlist"></div>
-  <button class="btn dark" style="width:100%;margin-top:10px" onclick="resetAll()">Reset demo</button>
+  <button class="btn dark" style="margin-top:10px" onclick="resetAll()">Reset demo</button>
  </div>
 </div>
-<div class="tabs"><button id="t1" class="on" onclick="tab(1)">🎬 My Ballot</button><button id="t2" onclick="tab(2)">🏆 Scoreboard</button></div>
+<div class="tabs"><button id="t1" class="on" onclick="tab(1)">🎬 Ballot</button><button id="t2" onclick="tab(2)">✅ Review</button><button id="t3" onclick="tab(3)">🏆 Scores</button></div>
 
 <script>
 var D=[
@@ -118,40 +130,46 @@ var D=[
 ["Casting","📋",["Hamnet","Marty Supreme","One Battle After Another","The Secret Agent","Sinners"]]
 ];
 var FR=["Maya","Dev","Jess"];
-var S=JSON.parse(localStorage.getItem("od2")||"null");
-if(!S){S={name:"",picks:{},wins:{},fake:{}};
+var S=JSON.parse(localStorage.getItem("od3")||"null");
+if(!S){S={name:"",picks:{},wins:{},fake:{},submitted:false};
  FR.forEach(function(f){S.fake[f]={};D.forEach(function(d){S.fake[f][d[0]]=d[2][Math.floor(Math.random()*d[2].length)];});});}
-var cur=0,admin=false;
-function save(){localStorage.setItem("od2",JSON.stringify(S));}
+var cur=0,admin=false,view=1;
+function save(){localStorage.setItem("od3",JSON.stringify(S));}
 function T(s){return s.split("|");}
-function toast(m){var t=document.getElementById("toast");t.textContent=m;t.style.display="block";setTimeout(function(){t.style.display="none"},1600);}
+function toast(m){var t=document.getElementById("toast");t.textContent=m;t.style.display="block";setTimeout(function(){t.style.display="none"},1800);}
 function confetti(){var c=["#ffe680","#d4af37","#fff","#c0152e"];for(var i=0;i<40;i++){var e=document.createElement("div");e.className="conf";e.style.left=Math.random()*100+"vw";e.style.background=c[i%4];e.style.animationDelay=Math.random()*.4+"s";document.body.appendChild(e);setTimeout(function(x){x.remove()},2200,e);}}
-function tab(n){document.getElementById("ballot").className=n==1?"":"hide";document.getElementById("board").className=n==2?"":"hide";document.getElementById("t1").className=n==1?"on":"";document.getElementById("t2").className=n==2?"on":"";render();window.scrollTo(0,0);}
-function go(d){cur=(cur+d+D.length)%D.length;render();}
+function tab(n){view=n;document.getElementById("ballot").className=n==1?"":"hide";document.getElementById("review").className=n==2?"":"hide";document.getElementById("board").className=n==3?"":"hide";for(var i=1;i<=3;i++)document.getElementById("t"+i).className=n==i?"on":"";render();window.scrollTo(0,0);}
+function go(d){cur=(cur+d+D.length)%D.length;render();window.scrollTo(0,0);}
+function jump(i){cur=i;tab(1);}
 function pick(ci,ni){
  var cat=D[ci][0],nom=D[ci][2][ni];
  if(admin){S.wins[cat]=nom;save();confetti();render();return;}
- var n=document.getElementById("name").value.trim();
- if(!n){toast("Type your stage name first!");return;}
- S.name=n;
- if(S.picks[cat]){toast("🔒 Locked. No take-backs!");return;}
- if(confirm("Lock in "+T(nom)[0]+" for "+cat+"? This is final!")){S.picks[cat]=nom;save();confetti();toast("🔒 Locked in!");render();}
+ if(S.submitted){toast("🔒 Your picks are final!");return;}
+ S.picks[cat]=nom;save();render();
 }
-function toggleAdmin(){admin=!admin;render();toast(admin?"Tap the winners in the Ballot tab":"Admin off");}
-function resetAll(){if(confirm("Wipe the demo?")){localStorage.removeItem("od2");location.reload();}}
+function submitAll(){
+ var n=document.getElementById("name").value.trim();
+ if(!n){toast("Add your stage name on the Ballot tab");return;}
+ var left=D.length-Object.keys(S.picks).length;
+ if(left>0){toast(left+" categories still empty");return;}
+ if(confirm("Submit all "+D.length+" picks? You can NOT change anything after this!")){S.name=n;S.submitted=true;save();confetti();confetti();toast("🎉 Picks submitted!");render();}
+}
+function toggleAdmin(){admin=!admin;render();toast(admin?"Winner mode: tap winners on the Ballot tab":"Winner mode off");}
+function resetAll(){if(confirm("Wipe the demo?")){localStorage.removeItem("od3");location.reload();}}
 function score(p){var s=0;for(var c in S.wins)if(p[c]===S.wins[c])s++;return s;}
 function render(){
  var q=document.getElementById("search").value.toLowerCase();
  var done=Object.keys(S.picks).length;
  document.getElementById("fill").style.width=(done/D.length*100)+"%";
- document.getElementById("prog").textContent=done+" of "+D.length+" locked in"+(admin?"  ·  ADMIN MODE: tap winners":"");
+ document.getElementById("prog").textContent=done+" of "+D.length+" picked"+(S.submitted?"  ·  SUBMITTED 🔒":"  ·  change them anytime until you submit")+(admin?"  ·  WINNER MODE":"");
+ document.getElementById("name").disabled=S.submitted;
  var ch="";D.forEach(function(d,i){ch+='<button class="chip'+(i==cur?" on":"")+(S.picks[d[0]]?" done":"")+'" onclick="cur='+i+';render()">'+(S.picks[d[0]]?"✓ ":"")+d[0]+'</button>';});
  document.getElementById("chips").innerHTML=ch;
  var h="";
  D.forEach(function(d,ci){
   if(q){var hit=d[0].toLowerCase().indexOf(q)>=0||d[2].join(" ").toLowerCase().indexOf(q)>=0;if(!hit)return;}else if(ci!=cur)return;
   var cat=d[0];
-  h+='<div class="card" style="margin-bottom:14px"><div class="emoji">'+d[1]+'</div><h2>'+cat+'</h2>'+(S.picks[cat]?'<div class="locked">🔒 Your pick is locked</div>':'<div class="locked">Choose wisely...</div>');
+  h+='<div class="card" style="margin-bottom:14px"><div class="emoji">'+d[1]+'</div><h2>'+cat+'</h2><div class="locked">'+(S.submitted?'🔒 Final':(S.picks[cat]?'Picked. Tap another to change':'Choose wisely...'))+'</div>';
   d[2].forEach(function(nm,ni){
    var p=T(nm),cls="nom"+(S.picks[cat]===nm?" mine":"")+(S.wins[cat]===nm?" win":"");
    h+='<button class="'+cls+'" onclick="pick('+ci+','+ni+')"><span class="num">'+(ni+1)+'</span><span>'+p[0]+(p[1]?'<small>'+p[1]+'</small>':'')+(S.wins[cat]===nm?" 🏆":"")+'</span></button>';
@@ -159,14 +177,21 @@ function render(){
   h+='</div>';
  });
  document.getElementById("stage").innerHTML=h||'<div class="note">No matches. Try another name!</div>';
+ var rl="";
+ D.forEach(function(d,i){var pk=S.picks[d[0]];rl+='<button class="rv'+(pk?"":" miss")+'" onclick="'+(S.submitted?"":"jump("+i+")")+'"><span>'+d[1]+' '+d[0]+'</span><span>'+(pk?T(pk)[0]:"Not picked yet")+'</span></button>';});
+ document.getElementById("revlist").innerHTML=rl;
+ var left=D.length-done;
+ document.getElementById("revtop").innerHTML=S.submitted?'<div class="seal">🔒</div><h2 style="text-align:center;color:#ffe680">YOUR PICKS ARE FINAL</h2><div class="note">Good luck on Oscar night!</div>':'<h2 style="text-align:center;color:#ffe680;letter-spacing:2px">REVIEW YOUR DRAFT</h2><div class="note">'+(left?left+' categories still need a pick. Tap one to jump back.':'All set! Tap any row to change it, or submit below.')+'</div>';
+ document.getElementById("submitBtn").style.display=S.submitted?"none":"block";
  var rows=[{n:S.name||"You",p:S.picks}];FR.forEach(function(f){rows.push({n:f,p:S.fake[f]});});
  rows.forEach(function(r){r.s=score(r.p);});rows.sort(function(a,b){return b.s-a.s;});
  var medals=["🥇","🥈","🥉","🎟️"];
  document.getElementById("rows").innerHTML=rows.map(function(r,i){return '<div class="row"><span style="font-size:24px">'+medals[i]+'</span><b>'+r.n+'</b><span class="pts">'+r.s+'</span></div>';}).join("");
- document.getElementById("adminBtn").textContent="🎤 Oscar Night mode: "+(admin?"ON":"OFF");
+ document.getElementById("adminBtn").textContent="🎤 Winner mode: "+(admin?"ON":"OFF");
  document.getElementById("winlist").innerHTML=Object.keys(S.wins).map(function(c){return '<div class="note">🏆 '+c+': '+T(S.wins[c])[0]+'</div>';}).join("");
 }
 document.getElementById("search").oninput=render;
+document.getElementById("name").oninput=function(){S.name=this.value.trim();save();};
 document.getElementById("name").value=S.name||"";
 var sp=document.getElementById("sparks");
 for(var i=0;i<22;i++){var e=document.createElement("div");e.className="spark";e.style.left=Math.random()*100+"vw";e.style.animationDuration=(6+Math.random()*8)+"s";e.style.animationDelay=(Math.random()*8)+"s";sp.appendChild(e);}
